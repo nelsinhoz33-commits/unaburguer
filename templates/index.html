@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}{{ nome_loja }} — Cardápio{% endblock %}
+{% block content %}
+
+<!-- TOPO FIXO -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3"
+        style="background:rgba(17,17,17,.97);backdrop-filter:blur(12px);border-bottom:1px solid #222;">
+  <div class="flex items-center gap-2">
+    <span class="text-2xl">🍔</span>
+    <span class="font-bold text-lg text-white">{{ nome_loja }}</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <!-- Carrinho -->
+    <a href="/carrinho" class="relative flex items-center gap-1 bg-dark-700 rounded-full px-3 py-2">
+      <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.4 7h12.8M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z"/>
+      </svg>
+      {% if total_itens > 0 %}
+      <span class="badge absolute -top-1 -right-1">{{ total_itens }}</span>
+      {% endif %}
+    </a>
+    <!-- Login -->
+    {% if usuario %}
+    <a href="/logout" class="text-sm text-gray-400 bg-dark-700 rounded-full px-3 py-2 flex items-center gap-1">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A9 9 0 1118.88 6.196M15 12H3m0 0l3-3m-3 3l3 3"/>
+      </svg>
+      Sair
+    </a>
+    {% else %}
+    <a href="/login" class="text-sm font-semibold text-white bg-primary rounded-full px-4 py-2">
+      Login
+    </a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- CONTEÚDO -->
+<main class="pt-20 pb-28 px-4 max-w-lg mx-auto">
+
+  <!-- Saudação -->
+  <div class="mt-2 mb-5">
+    {% if usuario %}
+    <p class="text-gray-400 text-sm">Olá, <span class="text-white font-semibold">{{ usuario.nome }}</span> 👋</p>
+    {% else %}
+    <p class="text-gray-400 text-sm">Bem-vindo! Monte seu pedido 🔥</p>
+    {% endif %}
+    <h1 class="text-2xl font-bold mt-1">O que vai querer hoje?</h1>
+  </div>
+
+  <!-- CATEGORIAS -->
+  <div class="flex gap-2 overflow-x-auto scrollbar-hide mb-6 pb-1">
+    <a href="/?categoria=hamburguer"
+       class="categoria-btn whitespace-nowrap {% if categoria_ativa == 'hamburguer' %}ativa{% endif %}">
+      🍔 Hambúrguer
+    </a>
+    <a href="/?categoria=bebida"
+       class="categoria-btn whitespace-nowrap {% if categoria_ativa == 'bebida' %}ativa{% endif %}">
+      🥤 Bebida
+    </a>
+    <a href="/?categoria=sobremesa"
+       class="categoria-btn whitespace-nowrap {% if categoria_ativa == 'sobremesa' %}ativa{% endif %}">
+      🍰 Sobremesa
+    </a>
+  </div>
+
+  <!-- PRODUTOS -->
+  <div class="flex flex-col gap-4">
+    {% set produtos = cardapio.get(categoria_ativa, []) %}
+    {% if not produtos %}
+      <div class="text-center text-gray-500 py-16">Nenhum produto disponível no momento.</div>
+    {% endif %}
+    {% for p in produtos %}
+    {% set nome_p = p.get('Produto', '') %}
+    {% set preco_p = p.get('Preço (R$)', p.get('Preco (R$)', '0')) %}
+    {% set desc_p = p.get('Descrição ', p.get('Descrição', p.get(' Tamanho', ''))) %}
+    {% set img_p = p.get('imagem', '/static/no-image.png') %}
+    <div class="card-produto bg-dark-800 rounded-2xl overflow-hidden flex items-center gap-3 p-3 shadow-lg"
+         style="border:1px solid #222;">
+      <!-- Imagem -->
+      <div class="flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden bg-dark-700">
+        <img src="{{ img_p }}" alt="{{ nome_p }}"
+             class="w-full h-full object-cover"
+             onerror="this.src='/static/no-image.png'">
+      </div>
+      <!-- Info -->
+      <div class="flex-1 min-w-0">
+        <h3 class="font-bold text-white text-base capitalize leading-tight">{{ nome_p }}</h3>
+        <p class="text-gray-400 text-xs mt-1 leading-snug">{{ desc_p }}</p>
+        <p class="text-primary font-bold text-lg mt-2">R$ {{ "%.2f"|format(preco_p|float) }}</p>
+      </div>
+      <!-- Botão adicionar -->
+      <div class="flex-shrink-0">
+        <button onclick="adicionarItem('{{ nome_p|replace("'","\\'")|replace('"','\\"') }}', {{ preco_p|float }}, '{{ img_p }}')"
+                class="btn-primary w-10 h-10 flex items-center justify-center text-xl shadow-md">
+          +
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+
+<!-- BARRA INFERIOR FIXA -->
+{% if total_itens > 0 %}
+<div class="fixed bottom-0 left-0 right-0 z-40 px-4 pb-5 pt-2"
+     style="background:linear-gradient(to top, #111 70%, transparent);">
+  <a href="/carrinho" class="btn-primary w-full flex items-center justify-center gap-2 py-4 text-base shadow-xl">
+    <span class="badge">{{ total_itens }}</span>
+    Ver Carrinho
+  </a>
+</div>
+{% else %}
+<!-- Rodapé quando carrinho vazio -->
+<footer class="fixed bottom-0 left-0 right-0 text-center text-xs text-gray-600 py-3"
+        style="background:#111;">
+  {{ nome_loja }} · {{ telefone_loja }} · {{ instagram_loja }}
+</footer>
+{% endif %}
+
+<!-- TOAST -->
+<div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden">
+  <div class="bg-primary text-white rounded-2xl px-5 py-3 text-sm font-semibold shadow-2xl slide-up">
+    ✓ Adicionado ao carrinho!
+  </div>
+</div>
+
+<script>
+function adicionarItem(nome, preco, imagem) {
+  fetch('/carrinho/adicionar', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({nome, preco, quantidade:1, imagem})
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    // Atualiza badge
+    document.querySelectorAll('.badge').forEach(b=>{
+      if(!b.closest('a[href="/carrinho"]'))return;
+      b.textContent=d.total;
+    });
+    showToast();
+    setTimeout(()=>location.reload(), 600);
+  });
+}
+
+function showToast(){
+  const t=document.getElementById('toast');
+  t.classList.remove('hidden');
+  setTimeout(()=>t.classList.add('hidden'),1800);
+}
+</script>
+{% endblock %}

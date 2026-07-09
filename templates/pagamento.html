@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Pagamento — {{ nome_loja }}{% endblock %}
+{% block content %}
+
+<!-- TOPO -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center gap-3 px-4 py-4"
+        style="background:rgba(17,17,17,.97);backdrop-filter:blur(12px);border-bottom:1px solid #222;">
+  <a href="/carrinho" class="text-gray-400">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+  </a>
+  <h1 class="text-lg font-bold flex-1">Pagamento</h1>
+</header>
+
+<main class="pt-20 pb-40 px-4 max-w-lg mx-auto">
+
+  <!-- Saudação -->
+  <div class="mb-5 mt-2 bg-dark-800 rounded-2xl p-4" style="border:1px solid #222;">
+    <p class="text-gray-400 text-xs">Logado como</p>
+    <p class="font-bold text-white">{{ usuario.nome }} {{ usuario.sobrenome }}</p>
+    <p class="text-gray-400 text-xs">{{ usuario.email }}</p>
+  </div>
+
+  <!-- RESUMO DO PEDIDO -->
+  <div class="bg-dark-800 rounded-2xl p-4 mb-4" style="border:1px solid #222;">
+    <h3 class="font-bold mb-3 text-white">📋 Resumo do pedido</h3>
+    {% for item in carrinho %}
+    <div class="flex justify-between text-sm mb-1">
+      <span class="text-gray-300 capitalize">{{ item.quantidade }}x {{ item.nome }}</span>
+      <span class="text-white font-semibold">R$ {{ "%.2f"|format(item.preco * item.quantidade) }}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TIPO DE ENTREGA -->
+  <div class="bg-dark-800 rounded-2xl p-4 mb-4" style="border:1px solid #222;">
+    <h3 class="font-bold mb-3 text-white">🚚 Entrega</h3>
+    <label class="flex items-center gap-3 cursor-pointer mb-3">
+      <input type="radio" name="entrega" value="retirada" id="op-retirada" checked
+             class="accent-orange-500 w-4 h-4" onchange="atualizarTotal()">
+      <div>
+        <p class="font-semibold text-white text-sm">Retirada na loja</p>
+        <p class="text-green-400 text-xs font-bold">Grátis</p>
+      </div>
+    </label>
+    <label class="flex items-center gap-3 cursor-pointer">
+      <input type="radio" name="entrega" value="entrega" id="op-entrega"
+             class="accent-orange-500 w-4 h-4" onchange="atualizarTotal()">
+      <div>
+        <p class="font-semibold text-white text-sm">Entrega em casa</p>
+        <p class="text-gray-400 text-xs">{{ usuario.endereco }} · +R$ {{ "%.2f"|format(taxa_entrega) }}</p>
+      </div>
+    </label>
+  </div>
+
+  <!-- FORMA DE PAGAMENTO -->
+  <div class="bg-dark-800 rounded-2xl p-4 mb-4" style="border:1px solid #222;">
+    <h3 class="font-bold mb-3 text-white">💳 Forma de pagamento</h3>
+    <div class="grid grid-cols-3 gap-2">
+      <label id="lbl-pix" onclick="selectPag(this,'pix')"
+             class="pagamento-opt cursor-pointer rounded-2xl border-2 border-primary bg-dark-700 p-3 flex flex-col items-center gap-1 transition">
+        <span class="text-2xl">⚡</span>
+        <span class="text-xs font-bold text-white">PIX</span>
+        <input type="radio" name="pagamento" value="pix" checked class="hidden">
+      </label>
+      <label id="lbl-cartao" onclick="selectPag(this,'cartao')"
+             class="pagamento-opt cursor-pointer rounded-2xl border-2 border-dark-600 bg-dark-700 p-3 flex flex-col items-center gap-1 transition">
+        <span class="text-2xl">💳</span>
+        <span class="text-xs font-bold text-white">Cartão</span>
+        <input type="radio" name="pagamento" value="cartao" class="hidden">
+      </label>
+      <label id="lbl-dinheiro" onclick="selectPag(this,'dinheiro')"
+             class="pagamento-opt cursor-pointer rounded-2xl border-2 border-dark-600 bg-dark-700 p-3 flex flex-col items-center gap-1 transition">
+        <span class="text-2xl">💵</span>
+        <span class="text-xs font-bold text-white">Dinheiro</span>
+        <input type="radio" name="pagamento" value="dinheiro" class="hidden">
+      </label>
+    </div>
+    <!-- Aviso Dinheiro -->
+    <div id="aviso-dinheiro" class="hidden mt-3 text-xs text-gray-400 bg-dark-700 rounded-xl p-3">
+      💬 Troco para quanto? (Opcional — informe ao entregador)
+      <input type="text" id="troco" placeholder="Ex: R$ 50,00" class="mt-2 px-3 py-2 text-sm w-full">
+    </div>
+  </div>
+
+  <!-- TOTAL -->
+  <div class="bg-dark-800 rounded-2xl p-4" style="border:1px solid #222;">
+    <div class="flex justify-between text-sm text-gray-400 mb-2">
+      <span>Subtotal</span>
+      <span>R$ {{ "%.2f"|format(subtotal) }}</span>
+    </div>
+    <div class="flex justify-between text-sm text-gray-400 mb-3">
+      <span>Taxa de entrega</span>
+      <span id="valor-taxa">R$ 0,00</span>
+    </div>
+    <div class="flex justify-between font-bold text-white text-xl border-t border-dark-600 pt-3">
+      <span>Total</span>
+      <span id="valor-total">R$ {{ "%.2f"|format(subtotal) }}</span>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTÃO FIXO -->
+<div class="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-2 z-40"
+     style="background:linear-gradient(to top,#111 70%,transparent);">
+  <button id="btn-confirmar" onclick="confirmarPedido()"
+          class="btn-primary w-full flex items-center justify-center py-4 text-base shadow-xl gap-2">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    Confirmar Pedido
+  </button>
+</div>
+
+<!-- OVERLAY PROCESSANDO -->
+<div id="overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center"
+     style="background:rgba(0,0,0,.85)">
+  <div class="text-center">
+    <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+    <p class="text-white font-bold text-lg">Processando pedido...</p>
+    <p class="text-gray-400 text-sm mt-1">Aguarde um momento</p>
+  </div>
+</div>
+
+<script>
+const TAXA = {{ taxa_entrega }};
+const SUBTOTAL = {{ subtotal }};
+let pagSelecionado = 'pix';
+
+function atualizarTotal(){
+  const entrega = document.querySelector('input[name="entrega"]:checked').value;
+  const taxa = entrega === 'entrega' ? TAXA : 0;
+  const total = SUBTOTAL + taxa;
+  document.getElementById('valor-taxa').textContent = 'R$ ' + taxa.toFixed(2).replace('.',',');
+  document.getElementById('valor-total').textContent = 'R$ ' + total.toFixed(2).replace('.',',');
+}
+
+function selectPag(label, val){
+  pagSelecionado = val;
+  document.querySelectorAll('.pagamento-opt').forEach(l=>{
+    l.classList.remove('border-primary');
+    l.classList.add('border-dark-600');
+  });
+  label.classList.remove('border-dark-600');
+  label.classList.add('border-primary');
+  document.getElementById('aviso-dinheiro').classList.toggle('hidden', val !== 'dinheiro');
+}
+
+// Restaurar tipo entrega do sessionStorage
+const savedEntrega = sessionStorage.getItem('tipo_entrega');
+if(savedEntrega){
+  const el = document.getElementById('op-' + savedEntrega);
+  if(el){ el.checked = true; atualizarTotal(); }
+}
+
+async function confirmarPedido(){
+  const tipo_entrega = document.querySelector('input[name="entrega"]:checked').value;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('btn-confirmar').disabled = true;
+
+  try {
+    const resp = await fetch('/confirmar-pedido',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ tipo_entrega, forma_pagamento: pagSelecionado })
+    });
+    const data = await resp.json();
+    if(data.ok){
+      sessionStorage.removeItem('tipo_entrega');
+      window.location.href = '/confirmacao';
+    } else {
+      alert('Erro ao confirmar pedido. Tente novamente.');
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('btn-confirmar').disabled = false;
+    }
+  } catch(e){
+    alert('Erro de conexão. Tente novamente.');
+    document.getElementById('overlay').classList.add('hidden');
+    document.getElementById('btn-confirmar').disabled = false;
+  }
+}
+</script>
+{% endblock %}

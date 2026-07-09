@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>{% block title %}{{ nome_loja }}{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#F97316',
+            dark: { 950: '#0a0a0a', 900: '#111111', 800: '#1a1a1a', 700: '#242424', 600: '#2e2e2e' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background:#111111; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .scrollbar-hide::-webkit-scrollbar { display:none; }
+    .card-produto { transition: transform .15s, box-shadow .15s; }
+    .card-produto:active { transform: scale(.97); }
+    .btn-primary { background: #F97316; color:#fff; border-radius:999px; font-weight:700; transition: background .15s, transform .1s; }
+    .btn-primary:active { background:#ea6c0e; transform:scale(.97); }
+    .categoria-btn { border-radius:999px; font-weight:600; font-size:.85rem; padding:.45rem 1.1rem; transition: all .15s; }
+    .categoria-btn.ativa { background:#F97316; color:#fff; }
+    .categoria-btn:not(.ativa) { background:#242424; color:#aaa; }
+    input, select { background:#1a1a1a !important; border:1.5px solid #333 !important; color:#fff !important; border-radius:12px !important; }
+    input:focus, select:focus { border-color:#F97316 !important; outline:none !important; }
+    .badge { background:#F97316; color:#fff; border-radius:999px; font-size:.7rem; font-weight:800; min-width:20px; height:20px; display:flex; align-items:center; justify-content:center; }
+    @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .slide-up { animation: slideUp .3s ease; }
+  </style>
+</head>
+<body class="dark min-h-screen text-white">
+{% block content %}{% endblock %}
+</body>
+</html>

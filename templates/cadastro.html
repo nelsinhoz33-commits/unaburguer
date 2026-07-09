@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Cadastro — {{ nome_loja }}{% endblock %}
+{% block content %}
+
+<div class="min-h-screen flex flex-col px-5 py-8 max-w-sm mx-auto">
+
+  <!-- Topo -->
+  <div class="flex items-center gap-3 mb-6">
+    <a href="/login?next={{ next }}" class="text-gray-400">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+    </a>
+    <div>
+      <h1 class="text-xl font-bold">Criar conta</h1>
+      <p class="text-gray-400 text-xs">Preencha todos os campos obrigatórios</p>
+    </div>
+  </div>
+
+  {% if erro %}
+  <div class="bg-red-950 border border-red-800 text-red-400 rounded-2xl px-4 py-3 text-sm mb-4">
+    {{ erro }}
+  </div>
+  {% endif %}
+
+  <form method="POST" action="/cadastro" class="flex flex-col gap-4 pb-10">
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1">
+        <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Nome *</label>
+        <input type="text" name="nome" required placeholder="João" class="px-4 py-3 text-sm">
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Sobrenome *</label>
+        <input type="text" name="sobrenome" required placeholder="Silva" class="px-4 py-3 text-sm">
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">E-mail *</label>
+      <input type="email" name="email" required placeholder="seu@email.com" class="px-4 py-3 text-sm">
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Senha *</label>
+      <input type="password" name="senha" required placeholder="Mínimo 6 caracteres" minlength="6" class="px-4 py-3 text-sm">
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Data de Nascimento * <span class="text-gray-600 normal-case">(para promoções)</span></label>
+      <input type="date" name="data_nascimento" required class="px-4 py-3 text-sm">
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Celular *</label>
+      <input type="tel" name="telefone" required placeholder="(21) 99999-9999"
+             class="px-4 py-3 text-sm" inputmode="numeric">
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label class="text-gray-400 text-xs font-semibold uppercase tracking-wide">Endereço de entrega *</label>
+      <input type="text" name="endereco" required
+             placeholder="Rua, número, bairro, cidade"
+             class="px-4 py-3 text-sm">
+    </div>
+
+    <button type="submit" class="btn-primary py-4 text-base mt-3 w-full">
+      Criar conta e continuar
+    </button>
+
+    <p class="text-center text-gray-600 text-xs mt-1">
+      Ao criar sua conta você concorda com nossos termos de uso.
+    </p>
+  </form>
+</div>
+{% endblock %}

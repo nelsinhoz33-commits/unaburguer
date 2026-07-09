@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Pedido Confirmado — {{ nome_loja }}{% endblock %}
+{% block content %}
+
+<div class="min-h-screen flex flex-col items-center justify-center px-5 py-10 max-w-sm mx-auto text-center">
+
+  <!-- Ícone sucesso -->
+  <div class="w-24 h-24 rounded-full bg-green-500 flex items-center justify-center mb-6 shadow-2xl shadow-green-900"
+       style="animation:pop .4s ease">
+    <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+
+  <h1 class="text-2xl font-bold text-white mb-2">Pagamento Aprovado!</h1>
+  <p class="text-gray-400 text-sm mb-6">
+    Seu pedido foi recebido e já foi enviado para a cozinha 🍔🔥
+  </p>
+
+  {% if pedido %}
+  <!-- Detalhes do pedido -->
+  <div class="w-full bg-dark-800 rounded-2xl p-4 text-left mb-4" style="border:1px solid #222;">
+    <h3 class="font-bold text-white mb-3">📋 Resumo</h3>
+    {% for item in pedido.itens %}
+    <div class="flex justify-between text-sm mb-1">
+      <span class="text-gray-300 capitalize">{{ item.quantidade }}x {{ item.nome }}</span>
+      <span class="text-white font-semibold">R$ {{ "%.2f"|format(item.preco * item.quantidade) }}</span>
+    </div>
+    {% endfor %}
+    <div class="border-t border-dark-600 mt-3 pt-3 flex justify-between font-bold text-white">
+      <span>Total pago</span>
+      <span class="text-primary">R$ {{ "%.2f"|format(pedido.total) }}</span>
+    </div>
+    <div class="mt-2 text-xs text-gray-400">
+      {% if pedido.tipo_entrega == 'entrega' %}
+      🚚 Entrega em casa
+      {% else %}
+      🏪 Retirada na loja
+      {% endif %}
+      &nbsp;·&nbsp;
+      {% if pedido.forma_pagamento == 'pix' %}⚡ PIX
+      {% elif pedido.forma_pagamento == 'cartao' %}💳 Cartão
+      {% else %}💵 Dinheiro{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Tempo estimado -->
+  <div class="bg-dark-800 rounded-2xl p-4 w-full mb-6 flex items-center gap-3" style="border:1px solid #222;">
+    <span class="text-4xl">⏱️</span>
+    <div class="text-left">
+      <p class="font-bold text-white">Tempo estimado</p>
+      <p class="text-primary font-bold text-lg">25 – 40 minutos</p>
+    </div>
+  </div>
+
+  <!-- Contato -->
+  <p class="text-gray-500 text-xs mb-6">
+    Dúvidas? Fale com a gente:<br>
+    <span class="text-white font-semibold">{{ telefone_loja }}</span>
+  </p>
+
+  <a href="/" class="btn-primary px-10 py-4 text-base">
+    Fazer novo pedido
+  </a>
+</div>
+
+<style>
+@keyframes pop {
+  0%{transform:scale(.4);opacity:0}
+  70%{transform:scale(1.1)}
+  100%{transform:scale(1);opacity:1}
+}
+</style>
+{% endblock %}

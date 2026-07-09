@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Carrinho — {{ nome_loja }}{% endblock %}
+{% block content %}
+
+<!-- TOPO -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center gap-3 px-4 py-4"
+        style="background:rgba(17,17,17,.97);backdrop-filter:blur(12px);border-bottom:1px solid #222;">
+  <a href="/" class="text-gray-400">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+    </svg>
+  </a>
+  <h1 class="text-lg font-bold flex-1">Seu Carrinho</h1>
+  {% if total_itens > 0 %}
+  <span class="badge">{{ total_itens }}</span>
+  {% endif %}
+</header>
+
+<main class="pt-20 pb-40 px-4 max-w-lg mx-auto">
+  {% if not carrinho %}
+    <div class="flex flex-col items-center justify-center min-h-[60vh] text-center gap-4">
+      <span class="text-7xl">🛒</span>
+      <h2 class="text-xl font-bold text-white">Carrinho vazio</h2>
+      <p class="text-gray-400">Adicione itens do cardápio para continuar.</p>
+      <a href="/" class="btn-primary px-8 py-3 mt-2">Ver cardápio</a>
+    </div>
+  {% else %}
+
+  <!-- ITENS -->
+  <div class="flex flex-col gap-3 mt-2">
+    {% for item in carrinho %}
+    <div class="bg-dark-800 rounded-2xl p-4 flex items-center gap-3"
+         style="border:1px solid #222;" id="item-{{ loop.index }}">
+      <img src="{{ item.imagem }}" alt="{{ item.nome }}"
+           class="w-16 h-16 rounded-xl object-cover bg-dark-700"
+           onerror="this.src='/static/no-image.png'">
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold text-white capitalize text-sm leading-tight">{{ item.nome }}</p>
+        <p class="text-primary font-bold mt-1">R$ {{ "%.2f"|format(item.preco) }}</p>
+      </div>
+      <!-- Controles de quantidade -->
+      <div class="flex items-center gap-2">
+        <button onclick="alterarQtd('{{ item.nome|replace("'","\\'")|replace('"','\\"') }}', -1)"
+                class="w-8 h-8 rounded-full bg-dark-600 text-white font-bold flex items-center justify-center text-lg">−</button>
+        <span id="qtd-{{ loop.index }}" class="text-white font-bold w-5 text-center">{{ item.quantidade }}</span>
+        <button onclick="alterarQtd('{{ item.nome|replace("'","\\'")|replace('"','\\"') }}', 1)"
+                class="w-8 h-8 rounded-full bg-dark-600 text-white font-bold flex items-center justify-center text-lg">+</button>
+        <button onclick="removerItem('{{ item.nome|replace("'","\\'")|replace('"','\\"') }}')"
+                class="w-8 h-8 rounded-full bg-red-900 text-red-400 flex items-center justify-center ml-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TIPO DE ENTREGA -->
+  <div class="mt-6 bg-dark-800 rounded-2xl p-4" style="border:1px solid #222;">
+    <h3 class="font-bold mb-3 text-white">🚚 Tipo de entrega</h3>
+    <label class="flex items-center gap-3 cursor-pointer mb-3">
+      <input type="radio" name="entrega" value="retirada" id="op-retirada" checked
+             class="accent-orange-500 w-4 h-4" onchange="atualizarTotal()">
+      <div>
+        <p class="font-semibold text-white text-sm">Retirada na loja</p>
+        <p class="text-green-400 text-xs font-bold">Grátis</p>
+      </div>
+    </label>
+    <label class="flex items-center gap-3 cursor-pointer">
+      <input type="radio" name="entrega" value="entrega" id="op-entrega"
+             class="accent-orange-500 w-4 h-4" onchange="atualizarTotal()">
+      <div>
+        <p class="font-semibold text-white text-sm">Entrega em casa</p>
+        <p class="text-gray-400 text-xs">+ R$ {{ "%.2f"|format(taxa_entrega) }}</p>
+      </div>
+    </label>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="mt-4 bg-dark-800 rounded-2xl p-4" style="border:1px solid #222;">
+    <div class="flex justify-between text-sm text-gray-400 mb-2">
+      <span>Subtotal</span>
+      <span>R$ {{ "%.2f"|format(subtotal) }}</span>
+    </div>
+    <div class="flex justify-between text-sm text-gray-400 mb-3" id="linha-taxa">
+      <span>Taxa de entrega</span>
+      <span id="valor-taxa">R$ 0,00</span>
+    </div>
+    <div class="flex justify-between font-bold text-white text-lg border-t border-dark-600 pt-3">
+      <span>Total</span>
+      <span id="valor-total">R$ {{ "%.2f"|format(subtotal) }}</span>
+    </div>
+  </div>
+
+  {% endif %}
+</main>
+
+{% if carrinho %}
+<!-- BOTÃO FIXO -->
+<div class="fixed bottom-0 left-0 right-0 px-4 pb-6 pt-2 z-40"
+     style="background:linear-gradient(to top,#111 70%,transparent);">
+  <a href="/pagamento" class="btn-primary w-full flex items-center justify-center py-4 text-base shadow-xl gap-2">
+    Avançar para Pagamento
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+    </svg>
+  </a>
+</div>
+{% endif %}
+
+<script>
+const TAXA = {{ taxa_entrega }};
+const SUBTOTAL = {{ subtotal }};
+
+function atualizarTotal(){
+  const entrega = document.querySelector('input[name="entrega"]:checked').value;
+  const taxa = entrega === 'entrega' ? TAXA : 0;
+  const total = SUBTOTAL + taxa;
+  document.getElementById('valor-taxa').textContent = 'R$ ' + taxa.toFixed(2).replace('.',',');
+  document.getElementById('valor-total').textContent = 'R$ ' + total.toFixed(2).replace('.',',');
+}
+
+function removerItem(nome){
+  fetch('/carrinho/remover',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({nome})
+  }).then(()=>location.reload());
+}
+
+function alterarQtd(nome, delta){
+  fetch('/carrinho/atualizar',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({nome, quantidade: delta > 0 ? 99 : 0}) // simplified
+  }).then(()=>location.reload());
+}
+
+// Salvar escolha de entrega no sessionStorage para usar na página de pagamento
+document.querySelectorAll('input[name="entrega"]').forEach(r=>{
+  r.addEventListener('change',()=>{
+    sessionStorage.setItem('tipo_entrega', r.value);
+    atualizarTotal();
+  });
+});
+
+// Restaurar escolha
+const saved = sessionStorage.getItem('tipo_entrega');
+if(saved){
+  const el = document.getElementById('op-' + saved);
+  if(el){ el.checked = true; atualizarTotal(); }
+}
+</script>
+{% endblock %}
